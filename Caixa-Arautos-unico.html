@@ -1,0 +1,183 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#111214">
+<meta name="description" content="Gestão financeira dos Arautos da Fé">
+<style>
+*{box-sizing:border-box}body{margin:0;background:#111214;color:#f5f5f5;font:15px system-ui,Arial,sans-serif;padding-bottom:35px}header{display:flex;align-items:center;gap:12px;padding:18px 16px;background:#191a1e;border-bottom:1px solid #34353b;position:sticky;top:0;z-index:3}header h1{font-size:20px;margin:0}header p{font-size:12px;color:#aaa;margin:3px 0 0}.mark{width:44px;height:44px;border-radius:13px;background:#3c3220;color:#d8b56d;display:grid;place-items:center;font-size:24px}header #logoutBtn{margin-left:auto}main{max-width:760px;margin:auto;padding:16px}.hidden{display:none!important}.panel,.card{background:#1d1f24;border:1px solid #363840;border-radius:15px;padding:15px}.auth{max-width:440px;margin:35px auto}.muted,small{color:#a7a9b1}.muted{line-height:1.5}.footnote{font-size:12px;margin-top:18px}.welcome{display:flex;justify-content:space-between;align-items:center;margin:8px 0 18px}.welcome strong{display:block;font-size:18px}.badge{font-size:12px;background:#39301f;color:#e4c47e;padding:7px 10px;border-radius:30px}.tabs{display:flex;gap:6px;margin-bottom:17px}.tab{flex:1;background:#202126;color:#aaa;border:1px solid #363840;border-radius:10px;padding:11px 5px}.tab.active{color:#e2c17b;border-color:#806b40;background:#30291d}.page{display:none}.page.active{display:block}.cards{display:grid;grid-template-columns:1fr 1fr;gap:10px}.card small{display:block;font-size:12px}.card strong{display:block;font-size:21px;margin-top:8px;overflow-wrap:anywhere}.green{color:#55d49a}.red{color:#ff8585}.section-head{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:20px 0 12px}.section-head h2,h2{font-size:18px;margin:0 0 12px}.section-head h2{margin:0}.link{background:none;border:0;color:#e0bf78}.list{display:grid;gap:9px}.item{display:flex;justify-content:space-between;gap:10px;align-items:center;background:#1d1f24;border:1px solid #363840;border-radius:12px;padding:12px}.item strong{display:block;font-size:14px}.item small{display:block;font-size:12px;margin-top:4px}.value{text-align:right;white-space:nowrap;font-weight:700}.value.in{color:#55d49a}.value.out{color:#ff8585}.muted-line{color:#a7a9b1;font-size:12px;margin-top:4px}.empty{padding:22px;text-align:center;color:#aaa;border:1px dashed #41434b;border-radius:12px}label{display:block;color:#bbb;font-size:13px;margin:12px 0 6px}input,select{width:100%;min-height:44px;padding:11px 12px;background:#111318;border:1px solid #41434b;border-radius:9px;color:#fff;font:inherit}button{font:inherit;cursor:pointer}.primary,.secondary{border:0;border-radius:10px;padding:12px 15px;font-weight:700}.primary{background:#d8b56d;color:#191710}.secondary{background:#303239;color:#fff;border:1px solid #4a4c55}.compact{padding:9px 12px}.ghost{background:transparent;color:#ddd;border:1px solid #454750;border-radius:9px;padding:8px 10px}.actions{display:flex;gap:8px;margin-top:14px}.actions>*{flex:1}.two{display:grid;grid-template-columns:1fr 1fr;gap:10px}.search{margin:0 0 12px}.message{font-size:13px;color:#e5c77f;min-height:18px}.toast{position:fixed;bottom:18px;left:16px;right:16px;max-width:500px;margin:auto;background:#292b31;border:1px solid #555;padding:13px;border-radius:12px;z-index:8}@media(max-width:360px){.two{grid-template-columns:1fr}.card strong{font-size:18px}}
+</style>
+<title>Caixa Arautos</title>
+</head>
+<body>
+<header><div class="mark">✦</div><div><h1>Caixa Arautos</h1><p>Gestão financeira · Arautos da Fé</p></div><button id="logoutBtn" class="ghost hidden">Sair</button></header>
+<main>
+<section id="authView" class="panel auth">
+  <h2>Acessar o caixa</h2>
+  <p class="muted">Entre com seu e-mail e senha. Peça ao administrador para cadastrar sua conta.</p>
+  <form id="loginForm">
+    <label>E-mail<input id="email" type="email" autocomplete="username" required></label>
+    <label>Senha<input id="password" type="password" autocomplete="current-password" required></label>
+    <button class="primary" type="submit">Entrar</button>
+  </form>
+  <p id="authMessage" class="message"></p>
+</section>
+
+<div id="appView" class="hidden">
+  <div class="welcome"><div><span class="muted">Bem-vindo(a)</span><strong id="userName">Membro</strong></div><span id="roleBadge" class="badge">Membro</span></div>
+  <nav class="tabs">
+    <button class="tab active" data-page="dashboard">Resumo</button>
+    <button class="tab" data-page="transactions">Movimentações</button>
+    <button class="tab" data-page="members">Membros</button>
+  </nav>
+
+  <section id="dashboard" class="page active">
+    <div class="cards">
+      <article class="card"><small>Saldo atual</small><strong id="balance">R$ 0,00</strong></article>
+      <article class="card"><small>Entradas</small><strong id="income" class="green">R$ 0,00</strong></article>
+      <article class="card"><small>Saídas</small><strong id="expense" class="red">R$ 0,00</strong></article>
+      <article class="card"><small>Lançamentos</small><strong id="count">0</strong></article>
+    </div>
+    <div class="section-head"><h2>Últimas movimentações</h2><button class="link" data-goto="transactions">Ver todas</button></div>
+    <div id="latest" class="list"></div>
+    <p class="muted footnote">Os valores são compartilhados entre os usuários deste grupo.</p>
+  </section>
+
+  <section id="transactions" class="page">
+    <div class="section-head"><h2>Movimentações</h2><button id="newTransactionBtn" class="primary compact responsible-only hidden">＋ Novo</button></div>
+    <input id="searchTransactions" class="search" placeholder="Pesquisar movimentações...">
+    <div id="transactionList" class="list"></div>
+    <div id="transactionFormWrap" class="panel hidden">
+      <h3 id="formTitle">Novo lançamento</h3>
+      <form id="transactionForm">
+        <input id="transactionId" type="hidden">
+        <label>Tipo<select id="type"><option value="entrada">Entrada</option><option value="saida">Saída</option></select></label>
+        <label>Descrição<input id="description" maxlength="140" required placeholder="Ex.: Mensalidade de Sofia"></label>
+        <div class="two">
+          <label>Categoria<select id="category"><option>Mensalidade</option><option>Camisa Arautos</option><option>Evento</option><option>Doação</option><option>Venda</option><option>Alimentação</option><option>Transporte</option><option>Material</option><option>Outros</option></select></label>
+          <label>Valor (R$)<input id="amount" type="number" min="0.01" step="0.01" required inputmode="decimal"></label>
+        </div>
+        <div class="two">
+          <label>Data<input id="transactionDate" type="date" required></label>
+          <label>Membro<select id="transactionMember"><option value="">Não vinculado</option></select></label>
+        </div>
+        <label>Observação<input id="notes" maxlength="500" placeholder="Opcional"></label>
+        <div class="actions"><button class="primary" type="submit">Salvar</button><button id="cancelForm" class="secondary" type="button">Cancelar</button></div>
+        <p id="transactionMessage" class="message"></p>
+      </form>
+    </div>
+  </section>
+
+  <section id="members" class="page">
+    <div class="section-head"><h2>Membros</h2><button id="newMemberBtn" class="primary compact responsible-only hidden">＋ Novo</button></div>
+    <p class="muted">Cadastro de pessoas vinculadas aos lançamentos. O acesso ao sistema é criado separadamente pelo administrador no painel do Supabase.</p>
+    <div id="memberFormWrap" class="panel hidden">
+      <form id="memberForm">
+        <label>Nome<input id="memberName" maxlength="120" required></label>
+        <div class="actions"><button class="primary" type="submit">Salvar membro</button><button id="cancelMember" class="secondary" type="button">Cancelar</button></div>
+        <p id="memberMessage" class="message"></p>
+      </form>
+    </div>
+    <div id="memberList" class="list"></div>
+  </section>
+</div>
+</main>
+<div id="toast" role="status" class="toast hidden"></div>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script>
+// Cole aqui os dados do seu projeto Supabase.
+// Project Settings > API: Project URL e anon/public key.
+// NUNCA coloque a service_role key neste arquivo.
+window.SUPABASE_URL = "COLE_AQUI_A_URL_DO_PROJETO";
+window.SUPABASE_ANON_KEY = "COLE_AQUI_A_CHAVE_ANON_PUBLIC";
+</script>
+<script>
+const $ = id => document.getElementById(id);
+const configured = window.SUPABASE_URL && window.SUPABASE_ANON_KEY &&
+  !window.SUPABASE_URL.includes("COLE_AQUI") && !window.SUPABASE_ANON_KEY.includes("COLE_AQUI");
+let supabaseClient, currentUser, currentProfile, transactions=[], members=[];
+const brl = n => Number(n||0).toLocaleString("pt-BR",{style:"currency",currency:"BRL"});
+const today = () => new Date().toLocaleDateString("en-CA");
+const isResponsible = () => currentProfile && ["admin","tesoureiro"].includes(currentProfile.role);
+function safe(s){return String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));}
+function toast(msg){$("toast").textContent=msg;$("toast").classList.remove("hidden");setTimeout(()=>$("toast").classList.add("hidden"),3200);}
+function page(name){document.querySelectorAll(".page").forEach(x=>x.classList.toggle("active",x.id===name));document.querySelectorAll(".tab").forEach(x=>x.classList.toggle("active",x.dataset.page===name));}
+document.querySelectorAll(".tab").forEach(b=>b.onclick=()=>page(b.dataset.page));
+document.querySelectorAll("[data-goto]").forEach(b=>b.onclick=()=>page(b.dataset.goto));
+
+async function init(){
+  if(!configured){$("authMessage").textContent="Configure a URL e a chave pública do Supabase no arquivo config.js antes de publicar.";return;}
+  if(!window.supabase){$("authMessage").textContent="Não foi possível carregar o serviço de autenticação. Verifique sua conexão.";return;}
+  supabaseClient=window.supabase.createClient(window.SUPABASE_URL,window.SUPABASE_ANON_KEY);
+  const {data:{session}}=await supabaseClient.auth.getSession();
+  if(session) await enterApp(session.user);
+  supabaseClient.auth.onAuthStateChange((_event,session)=>{if(session) setTimeout(()=>enterApp(session.user),0);else showAuth();});
+}
+function showAuth(){$("authView").classList.remove("hidden");$("appView").classList.add("hidden");$("logoutBtn").classList.add("hidden");}
+async function enterApp(user){
+  currentUser=user;
+  const {data:profile,error}=await supabaseClient.from("profiles").select("id,full_name,role").eq("id",user.id).single();
+  if(error||!profile){$("authMessage").textContent="Seu perfil ainda não foi configurado. Peça ao administrador para verificar seu cadastro.";await supabaseClient.auth.signOut();return;}
+  currentProfile=profile;
+  $("authView").classList.add("hidden");$("appView").classList.remove("hidden");$("logoutBtn").classList.remove("hidden");
+  $("userName").textContent=profile.full_name||user.email;
+  $("roleBadge").textContent=({admin:"Administrador",tesoureiro:"Tesoureiro",membro:"Membro"})[profile.role]||"Membro";
+  document.querySelectorAll(".responsible-only").forEach(el=>el.classList.toggle("hidden",!isResponsible()));
+  await refresh();
+}
+function showAuthAfterError(msg){$("authMessage").textContent=msg;showAuth();}
+$("loginForm").onsubmit=async e=>{e.preventDefault();$("authMessage").textContent="Entrando...";const {error}=await supabaseClient.auth.signInWithPassword({email:$("email").value,password:$("password").value});if(error)$("authMessage").textContent=error.message;};
+$("logoutBtn").onclick=async()=>{await supabaseClient.auth.signOut();};
+async function refresh(){
+  const [tr,me]=await Promise.all([
+    supabaseClient.from("transactions").select("id,type,description,category,amount,transaction_date,member_id,notes,created_at").order("transaction_date",{ascending:false}).order("created_at",{ascending:false}),
+    supabaseClient.from("members").select("id,name,active,created_at").eq("active",true).order("name")
+  ]);
+  if(tr.error||me.error){toast("Erro ao carregar dados: "+(tr.error||me.error).message);return;}
+  transactions=tr.data||[];members=me.data||[];render();
+}
+function render(){
+  const income=transactions.filter(x=>x.type==="entrada").reduce((s,x)=>s+Number(x.amount),0);
+  const expense=transactions.filter(x=>x.type==="saida").reduce((s,x)=>s+Number(x.amount),0);
+  $("balance").textContent=brl(income-expense);$("income").textContent=brl(income);$("expense").textContent=brl(expense);$("count").textContent=transactions.length;
+  const memberName=id=>members.find(m=>m.id===id)?.name||"";
+  const txHTML=x=>`<article class="item"><div><strong>${safe(x.description)}</strong><small>${safe(x.category)} · ${new Date(x.transaction_date+"T12:00:00").toLocaleDateString("pt-BR")}${x.member_id?" · "+safe(memberName(x.member_id)):""}</small>${x.notes?`<small>${safe(x.notes)}</small>`:""}</div><div><div class="value ${x.type==="entrada"?"in":"out"}">${x.type==="entrada"?"+":"−"} ${brl(x.amount)}</div>${isResponsible()?`<div class="actions"><button class="secondary" onclick="editTransaction('${x.id}')">Editar</button><button class="secondary" onclick="deleteTransaction('${x.id}')">Excluir</button></div>`:""}</div></article>`;
+  $("latest").innerHTML=transactions.length?transactions.slice(0,5).map(txHTML).join(""):'<div class="empty">Nenhuma movimentação registrada.</div>';
+  const q=$("searchTransactions").value.toLowerCase();
+  const filtered=transactions.filter(x=>(x.description+" "+x.category).toLowerCase().includes(q));
+  $("transactionList").innerHTML=filtered.length?filtered.map(txHTML).join(""):'<div class="empty">Nenhuma movimentação encontrada.</div>';
+  $("memberList").innerHTML=members.length?members.map(m=>`<article class="item"><div><strong>${safe(m.name)}</strong></div>${isResponsible()?`<button class="secondary" onclick="deactivateMember('${m.id}')">Desativar</button>`:""}</article>`).join(""):'<div class="empty">Nenhum membro cadastrado.</div>';
+  $("transactionMember").innerHTML='<option value="">Não vinculado</option>'+members.map(m=>`<option value="${m.id}">${safe(m.name)}</option>`).join("");
+}
+$("searchTransactions").oninput=render;
+$("newTransactionBtn").onclick=()=>openTransactionForm();
+$("cancelForm").onclick=()=>$("transactionFormWrap").classList.add("hidden");
+function openTransactionForm(x=null){
+ if(!isResponsible())return;
+ $("transactionForm").reset();$("transactionId").value=x?.id||"";
+ $("formTitle").textContent=x?"Editar lançamento":"Novo lançamento";
+ $("type").value=x?.type||"entrada";$("description").value=x?.description||"";
+ $("category").value=x?.category||"Mensalidade";$("amount").value=x?.amount??"";
+ $("transactionDate").value=x?.transaction_date||today();$("transactionMember").value=x?.member_id||"";
+ $("notes").value=x?.notes||"";$("transactionFormWrap").classList.remove("hidden");
+}
+window.editTransaction=id=>{const x=transactions.find(t=>t.id===id);if(x){page("transactions");openTransactionForm(x);}};
+window.deleteTransaction=async id=>{if(!isResponsible()||!confirm("Excluir este lançamento permanentemente?"))return;const {error}=await supabaseClient.from("transactions").delete().eq("id",id);if(error)toast(error.message);else{toast("Lançamento excluído.");await refresh();}};
+$("transactionForm").onsubmit=async e=>{
+ e.preventDefault();if(!isResponsible())return;
+ const id=$("transactionId").value;
+ const payload={type:$("type").value,description:$("description").value.trim(),category:$("category").value,amount:Number($("amount").value),transaction_date:$("transactionDate").value,member_id:$("transactionMember").value||null,notes:$("notes").value.trim()||null,created_by:currentUser.id};
+ if(!(payload.amount>0)){toast("Informe um valor válido.");return;}
+ const result=id?await supabaseClient.from("transactions").update(payload).eq("id",id):await supabaseClient.from("transactions").insert(payload);
+ if(result.error){$("transactionMessage").textContent=result.error.message;return;}
+ $("transactionFormWrap").classList.add("hidden");toast("Lançamento salvo.");await refresh();
+};
+$("newMemberBtn").onclick=()=>$("memberFormWrap").classList.remove("hidden");
+$("cancelMember").onclick=()=>$("memberFormWrap").classList.add("hidden");
+$("memberForm").onsubmit=async e=>{e.preventDefault();if(!isResponsible())return;const {error}=await supabaseClient.from("members").insert({name:$("memberName").value.trim()});if(error){$("memberMessage").textContent=error.message;return;}$("memberForm").reset();$("memberFormWrap").classList.add("hidden");toast("Membro cadastrado.");await refresh();};
+window.deactivateMember=async id=>{if(!isResponsible()||!confirm("Desativar este membro? Os lançamentos antigos serão preservados."))return;const {error}=await supabaseClient.from("members").update({active:false}).eq("id",id);if(error)toast(error.message);else await refresh();};
+init();
+
+</script>
+</body></html>
