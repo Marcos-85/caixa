@@ -4,3 +4,4 @@
 window.SUPABASE_URL = "https://zjlyjsvuvyuyxdgtlwbq.supabase.co";
 
 window.SUPABASE_ANON_KEY = "sb_publishable_MUw2Sq9nfje37P2Kupngmg_QotNMR4u";
+
