@@ -1,0 +1,58 @@
+CAIXA ARAUTOS V2 — INSTALAÇÃO
+
+O QUE ESTA VERSÃO FAZ
+- Login individual por e-mail e senha.
+- Todos os usuários autenticados consultam saldo, movimentações e membros.
+- Apenas perfis admin e tesoureiro podem inserir, editar ou excluir movimentações.
+- Banco PostgreSQL online via Supabase; os dados são compartilhados entre aparelhos.
+- Cadastro de membros (lista de pessoas ligada às movimentações).
+- Interface adaptada para celular e estrutura PWA.
+
+1) CRIE O PROJETO SUPABASE
+- Acesse https://supabase.com/ e crie um projeto.
+- Guarde a senha do banco em local seguro.
+- Em Project Settings > API, copie Project URL e anon/public key.
+- NUNCA use a chave service_role no navegador.
+
+2) CRIE AS TABELAS E PERMISSÕES
+- No painel Supabase, abra SQL Editor > New query.
+- Cole todo o conteúdo de supabase-schema.sql e execute.
+- Isso cria tabelas, gatilho de perfil e políticas RLS.
+
+3) CONFIGURE O SITE
+- Abra config.js.
+- Substitua COLE_AQUI_A_URL_DO_PROJETO pela Project URL.
+- Substitua COLE_AQUI_A_CHAVE_ANON_PUBLIC pela chave anon/public.
+- Salve o arquivo.
+
+4) CRIE CONTAS
+- Em Authentication > Settings, desative novos cadastros públicos (Signups).
+- Em Authentication > Users, use Add user para criar as contas dos membros.
+- Para cada conta criada, o banco cria automaticamente um perfil com papel membro.
+- Para promover o primeiro administrador, rode no SQL Editor (substitua o e-mail):
+  update public.profiles p set role = 'admin'
+  from auth.users u where p.id = u.id and u.email = 'SEU_EMAIL';
+- Para cada tesoureiro:
+  update public.profiles p set role = 'tesoureiro'
+  from auth.users u where p.id = u.id and u.email = 'EMAIL_DO_TESOUREIRO';
+- Nunca promova usuários sem autorização.
+
+5) PUBLIQUE COM HTTPS
+- Envie a pasta completa para Netlify (deploy manual) ou outro host estático HTTPS.
+- O Netlify fornece HTTPS automaticamente.
+- No Supabase, Authentication > URL Configuration, configure Site URL com o endereço HTTPS publicado.
+- Se houver Redirect URLs, adicione também o endereço do site.
+
+6) TESTE ANTES DE USAR
+- Entre com uma conta membro: deve conseguir consultar, mas não criar/editar/excluir.
+- Entre com uma conta tesoureiro: deve conseguir gerenciar.
+- Teste em dois celulares diferentes: os dados devem aparecer nos dois.
+- Faça os testes com lançamentos fictícios antes de inserir o caixa real.
+
+SEGURANÇA E LIMITAÇÕES
+- A segurança das permissões é aplicada no PostgreSQL por RLS; esconder botões na tela não é a proteção.
+- A chave anon/public pode ficar no navegador; a service_role NUNCA.
+- O app exige internet para autenticar e sincronizar dados. A tela pode ser instalada como PWA, mas lançamentos offline não são enfileirados nesta versão.
+- A tela de membros cadastra pessoas vinculadas a lançamentos; criação de contas/login é feita pelo administrador no Supabase.
+- Esta versão ainda não possui auditoria imutável de alterações nem relatórios por período.
+- Proteja os e-mails e senhas; use senhas fortes e mantenha o projeto Supabase sob controle dos responsáveis.

@@ -1,0 +1,89 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#111214">
+<meta name="description" content="Gestão financeira dos Arautos da Fé">
+<link rel="manifest" href="./manifest.json">
+<link rel="stylesheet" href="./style.css">
+<title>Caixa Arautos</title>
+</head>
+<body>
+<header><div class="mark">✦</div><div><h1>Caixa Arautos</h1><p>Gestão financeira · Arautos da Fé</p></div><button id="logoutBtn" class="ghost hidden">Sair</button></header>
+<main>
+<section id="authView" class="panel auth">
+  <h2>Acessar o caixa</h2>
+  <p class="muted">Entre com seu e-mail e senha. Peça ao administrador para cadastrar sua conta.</p>
+  <form id="loginForm">
+    <label>E-mail<input id="email" type="email" autocomplete="username" required></label>
+    <label>Senha<input id="password" type="password" autocomplete="current-password" required></label>
+    <button class="primary" type="submit">Entrar</button>
+  </form>
+  <p id="authMessage" class="message"></p>
+</section>
+
+<div id="appView" class="hidden">
+  <div class="welcome"><div><span class="muted">Bem-vindo(a)</span><strong id="userName">Membro</strong></div><span id="roleBadge" class="badge">Membro</span></div>
+  <nav class="tabs">
+    <button class="tab active" data-page="dashboard">Resumo</button>
+    <button class="tab" data-page="transactions">Movimentações</button>
+    <button class="tab" data-page="members">Membros</button>
+  </nav>
+
+  <section id="dashboard" class="page active">
+    <div class="cards">
+      <article class="card"><small>Saldo atual</small><strong id="balance">R$ 0,00</strong></article>
+      <article class="card"><small>Entradas</small><strong id="income" class="green">R$ 0,00</strong></article>
+      <article class="card"><small>Saídas</small><strong id="expense" class="red">R$ 0,00</strong></article>
+      <article class="card"><small>Lançamentos</small><strong id="count">0</strong></article>
+    </div>
+    <div class="section-head"><h2>Últimas movimentações</h2><button class="link" data-goto="transactions">Ver todas</button></div>
+    <div id="latest" class="list"></div>
+    <p class="muted footnote">Os valores são compartilhados entre os usuários deste grupo.</p>
+  </section>
+
+  <section id="transactions" class="page">
+    <div class="section-head"><h2>Movimentações</h2><button id="newTransactionBtn" class="primary compact responsible-only hidden">＋ Novo</button></div>
+    <input id="searchTransactions" class="search" placeholder="Pesquisar movimentações...">
+    <div id="transactionList" class="list"></div>
+    <div id="transactionFormWrap" class="panel hidden">
+      <h3 id="formTitle">Novo lançamento</h3>
+      <form id="transactionForm">
+        <input id="transactionId" type="hidden">
+        <label>Tipo<select id="type"><option value="entrada">Entrada</option><option value="saida">Saída</option></select></label>
+        <label>Descrição<input id="description" maxlength="140" required placeholder="Ex.: Mensalidade de Sofia"></label>
+        <div class="two">
+          <label>Categoria<select id="category"><option>Mensalidade</option><option>Camisa Arautos</option><option>Evento</option><option>Doação</option><option>Venda</option><option>Alimentação</option><option>Transporte</option><option>Material</option><option>Outros</option></select></label>
+          <label>Valor (R$)<input id="amount" type="number" min="0.01" step="0.01" required inputmode="decimal"></label>
+        </div>
+        <div class="two">
+          <label>Data<input id="transactionDate" type="date" required></label>
+          <label>Membro<select id="transactionMember"><option value="">Não vinculado</option></select></label>
+        </div>
+        <label>Observação<input id="notes" maxlength="500" placeholder="Opcional"></label>
+        <div class="actions"><button class="primary" type="submit">Salvar</button><button id="cancelForm" class="secondary" type="button">Cancelar</button></div>
+        <p id="transactionMessage" class="message"></p>
+      </form>
+    </div>
+  </section>
+
+  <section id="members" class="page">
+    <div class="section-head"><h2>Membros</h2><button id="newMemberBtn" class="primary compact responsible-only hidden">＋ Novo</button></div>
+    <p class="muted">Cadastro de pessoas vinculadas aos lançamentos. O acesso ao sistema é criado separadamente pelo administrador no painel do Supabase.</p>
+    <div id="memberFormWrap" class="panel hidden">
+      <form id="memberForm">
+        <label>Nome<input id="memberName" maxlength="120" required></label>
+        <div class="actions"><button class="primary" type="submit">Salvar membro</button><button id="cancelMember" class="secondary" type="button">Cancelar</button></div>
+        <p id="memberMessage" class="message"></p>
+      </form>
+    </div>
+    <div id="memberList" class="list"></div>
+  </section>
+</div>
+</main>
+<div id="toast" role="status" class="toast hidden"></div>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="./config.js"></script>
+<script src="./app.js"></script>
+</body></html>
